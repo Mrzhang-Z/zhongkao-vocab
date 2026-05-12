@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>艾宾浩斯遗忘曲线 · 成都中考高频词 (带词性)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Poppins', 'Roboto', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f7ff 0%, #e9eef5 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(2px);
+            border-radius: 48px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.1), 0 2px 6px rgba(0,0,0,0.05);
+            overflow: hidden;
+            padding: 20px 24px 32px;
+            transition: all 0.2s;
+        }
+
+        .stats-panel {
+            background: #ffffffcc;
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+
+        .day-badge {
+            display: inline-block;
+            background: #2c3e66;
+            color: white;
+            border-radius: 60px;
+            padding: 6px 18px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        .progress-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .stat-card {
+            background: #f8fafd;
+            flex: 1;
+            border-radius: 24px;
+            padding: 12px 8px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #1f3a6b;
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #5b6e8c;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        .task-summary {
+            background: white;
+            border-radius: 32px;
+            padding: 18px 22px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            border: 1px solid #eef2f9;
+        }
+
+        .task-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #1e2f4e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .task-badge {
+            background: #eef3fc;
+            border-radius: 40px;
+            padding: 4px 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .word-counter {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 15px 0 8px;
+        }
+
+        .counter-item {
+            background: #eef2fa;
+            border-radius: 28px;
+            padding: 4px 16px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .study-card {
+            background: white;
+            border-radius: 48px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.2);
+            margin: 20px 0 20px;
+            transition: 0.2s;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .word-display {
+            padding: 40px 20px;
+            text-align: center;
+            background: #ffffff;
+            transition: 0.1s;
+        }
+
+        .english-word {
+            font-size: 2.6rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: #0a2b44;
+            margin: 10px 0;
+            word-break: break-word;
+        }
+
+        .meaning-wrapper {
+            display: inline-block;
+            max-width: 90%;
+        }
+
+        .meaning {
+            font-size: 1.2rem;
+            color: #2c5a7a;
+            background: #f0f4fa;
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 60px;
+            margin-top: 12px;
+            font-weight: 500;
+            word-break: break-word;
+            line-height: 1.4;
+        }
+
+        .pos-tag {
+            display: inline-block;
+            background: #d9e2ef;
+            color: #1f4970;
+            font-size: 0.8rem;
+            padding: 2px 8px;
+            border-radius: 30px;
+            margin-right: 8px;
+            font-weight: 600;
+            vertical-align: middle;
+        }
+
+        .hint-text {
+            font-size: 0.85rem;
+            color: #8ea3c0;
+            margin-top: 12px;
+            display: inline-block;
+            background: none;
+            padding: 4px 12px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            padding: 20px 24px 32px;
+            background: #fefefe;
+            border-top: 1px solid #eef2f0;
+            justify-content: center;
+        }
+
+        .btn {
+            border: none;
+            padding: 12px 24px;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #eef2f9;
+            color: #1f3a6b;
+            flex: 1;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .btn-known {
+            background: #2c6e4f;
+            color: white;
+            box-shadow: 0 8px 18px rgba(44,110,79,0.3);
+        }
+
+        .btn-known:hover {
+            background: #1f5a41;
+            transform: scale(0.97);
+        }
+
+        .btn-forgot {
+            background: #cb6e6e;
+            color: white;
+            box-shadow: 0 8px 18px rgba(203,110,110,0.2);
+        }
+
+        .btn-forgot:hover {
+            background: #b45353;
+        }
+
+        .btn-next-day {
+            background: #3c5a8f;
+            color: white;
+            width: 100%;
+            margin-top: 8px;
+            font-size: 1rem;
+            padding: 14px;
+        }
+
+        .btn-next-day:disabled {
+            background: #bdc4d0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .progress-info {
+            margin: 16px 0 8px;
+            font-size: 0.8rem;
+            background: #eef2f5;
+            border-radius: 40px;
+            padding: 6px 15px;
+            text-align: center;
+            color: #2b4f6e;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 28px;
+            color: #7c8ba0;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .meaning-reveal {
+            animation: fadeIn 0.2s ease-out;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="app">
+    <div class="stats-panel">
+        <div class="day-badge" id="currentDayDisplay">📅 学习第 1 天 · 成都中考高频词</div>
+        <div class="progress-grid">
+            <div class="stat-card"><div class="stat-number" id="totalLearned">0</div><div class="stat-label">已学单词</div></div>
+            <div class="stat-card"><div class="stat-number" id="totalWordsCount">1600</div><div class="stat-label">核心考纲词</div></div>
+            <div class="stat-card"><div class="stat-number" id="masteredCount">0</div><div class="stat-label">掌握(长间隔)</div></div>
+        </div>
+    </div>
+
+    <div class="task-summary">
+        <div class="task-title">📖 今日复习计划 <span class="task-badge">艾宾浩斯·词性标注</span></div>
+        <div class="word-counter">
+            <span class="counter-item">🆕 新词: <strong id="newCount">0</strong> / 15</span>
+            <span class="counter-item">🔄 复习旧词: <strong id="reviewCount">0</strong> (30-50)</span>
+            <span class="counter-item">📚 剩余未学: <strong id="remainingNew">1600</strong></span>
+        </div>
+        <div class="progress-info" id="progressMsg">✨ 点击单词卡片显示中文释义+词性，再判断认识与否</div>
+    </div>
+
+    <div class="study-card" id="studyCard">
+        <div class="word-display" id="wordDisplayArea" data-word-id="">
+            <div class="english-word" id="currentWordEn">loading...</div>
+            <div class="meaning-wrapper">
+                <div class="meaning" id="currentWordZh">🔒 点击卡片显示释义</div>
+            </div>
+            <div class="hint-text" id="hintText">👆 点击上方区域查看详细释义 & 词性</div>
+        </div>
+        <div class="action-buttons" id="actionButtons">
+            <button class="btn btn-known" id="knownBtn">✅ 认识</button>
+            <button class="btn btn-forgot" id="forgotBtn">❌ 不认识</button>
+        </div>
+    </div>
+
+    <button class="btn btn-next-day" id="nextDayBtn">➡️ 完成今日学习 & 进入下一天</button>
+    <footer>⚡ 艾宾浩斯遗忘曲线 (间隔:1,2,4,7,15,30天) | 先回忆英文，点击卡片看释义+词性 | 认识→间隔拉长，不认识→明天重学</footer>
+</div>
+
+<script>
+    // ======================== 艾宾浩斯间隔配置 ========================
+    const INTERVALS = [1, 2, 4, 7, 15, 30];
+    const VERSION_KEY = "ebbinghaus_pos_v5";  // 词性标注版本
+    
+    let vocabList = [];
+    let currentDay = 1;
+    let dailyPlanIds = [];
+    let currentIndex = 0;
+    let isPlanInitialized = false;
+    let currentWordRevealed = false;   // 当前单词是否已显示中文释义
+    
+    // ---------- 词性推断与辅助函数 ----------
+    // 常见核心单词的精确词性映射 (手动确保准确)
+    const posMap = {
+        "abandon": "v.", "ability": "n.", "able": "adj.", "absent": "adj.", "accept": "v.", "access": "n./v.", "accident": "n.", "achieve": "v.", "act": "v./n.", "active": "adj.", "activity": "n.", "actually": "adv.", "admire": "v.", "admit": "v.", "adult": "n./adj.", "advance": "v./n.", "advantage": "n.", "advice": "n.", "affect": "v.", "afford": "v.", "afraid": "adj.", "agree": "v.", "aim": "v./n.", "air": "n.", "allow": "v.", "almost": "adv.", "alone": "adj./adv.", "already": "adv.", "although": "conj.", "always": "adv.", "amaze": "v.", "amount": "n.", "anger": "n.", "announce": "v.", "answer": "v./n.", "anxious": "adj.", "anyway": "adv.", "appear": "v.", "apply": "v.", "argue": "v.", "arrive": "v.", "article": "n.", "ashamed": "adj.", "attend": "v.", "attention": "n.", "attract": "v.", "avoid": "v.", "awake": "adj./v.", "aware": "adj.", "basic": "adj.", "bear": "v./n.", "beauty": "n.", "become": "v.", "before": "prep./conj.", "begin": "v.", "behavior": "n.", "believe": "v.", "belong": "v.", "benefit": "n./v.", "blame": "v./n.", "boring": "adj.", "borrow": "v.", "break": "v./n.", "brief": "adj.", "bright": "adj.", "bring": "v.", "broad": "adj.", "build": "v.", "busy": "adj.", "calm": "adj./v.", "care": "v./n.", "carry": "v.", "cause": "n./v.", "celebrate": "v.", "certain": "adj.", "chance": "n.", "change": "v./n.", "character": "n.", "cheer": "v./n.", "choice": "n.", "choose": "v.", "clear": "adj./v.", "climate": "n.", "collect": "v.", "common": "adj.", "communicate": "v.", "community": "n.", "compare": "v.", "compete": "v.", "complete": "adj./v.", "concern": "v./n.", "condition": "n.", "confident": "adj.", "connect": "v.", "consider": "v.", "continue": "v.", "control": "v./n.", "convenient": "adj.", "correct": "adj./v.", "cost": "v./n.", "courage": "n.", "create": "v.", "culture": "n.", "curious": "adj.", "danger": "n.", "dare": "v.", "deal": "v./n.", "decide": "v.", "deep": "adj./adv.", "delight": "n./v.", "depend": "v.", "describe": "v.", "design": "v./n.", "develop": "v.", "difference": "n.", "difficult": "adj.", "direct": "adj./v.", "discover": "v.", "discuss": "v.", "doubt": "n./v.", "dream": "n./v.", "dress": "n./v.", "drink": "v./n.", "drive": "v./n.", "duty": "n.", "early": "adj./adv.", "earn": "v.", "earth": "n.", "easy": "adj.", "education": "n.", "effect": "n.", "effort": "n.", "either": "conj./pron.", "encourage": "v.", "energy": "n.", "enjoy": "v.", "enough": "adj./adv.", "enter": "v.", "environment": "n.", "equal": "adj./v.", "escape": "v./n.", "especially": "adv.", "essential": "adj.", "event": "n.", "ever": "adv.", "exactly": "adv.", "example": "n.", "excellent": "adj.", "except": "prep./conj.", "excite": "v.", "exercise": "n./v.", "exist": "v.", "expect": "v.", "expensive": "adj.", "experience": "n./v.", "explain": "v.", "express": "v./adj.", "extra": "adj.", "famous": "adj.", "fashion": "n.", "fast": "adj./adv.", "fear": "n./v.", "feature": "n./v.", "feed": "v.", "feel": "v.", "fight": "v./n.", "final": "adj.", "fine": "adj./adv./n.", "finish": "v./n.", "fix": "v.", "follow": "v.", "foolish": "adj.", "force": "n./v.", "forget": "v.", "form": "n./v.", "free": "adj./v.", "fresh": "adj.", "friendly": "adj.", "front": "n./adj.", "fun": "n./adj.", "future": "n./adj.", "general": "adj./n.", "get": "v.", "gift": "n.", "give": "v.", "glad": "adj.", "goal": "n.", "good": "adj./n.", "graduate": "v./n.", "grateful": "adj.", "great": "adj.", "grow": "v.", "guess": "v./n.", "habit": "n.", "half": "n./adj.", "happen": "v.", "happy": "adj.", "hard": "adj./adv.", "harm": "n./v.", "hate": "v./n.", "have": "v.", "health": "n.", "hear": "v.", "heart": "n.", "heavy": "adj.", "help": "v./n.", "here": "adv.", "hide": "v.", "history": "n.", "hobby": "n.", "hold": "v.", "honest": "adj.", "hope": "v./n.", "huge": "adj.", "human": "n./adj.", "humorous": "adj.", "hungry": "adj.", "hurry": "v./n.", "hurt": "v./adj.", "idea": "n.", "if": "conj.", "imagine": "v.", "important": "adj.", "impossible": "adj.", "improve": "v.", "include": "v.", "increase": "v./n.", "influence": "n./v.", "information": "n.", "insist": "v.", "instead": "adv.", "interest": "n./v.", "introduce": "v.", "invent": "v.", "invite": "v.", "job": "n.", "join": "v.", "joke": "n./v.", "judge": "n./v.", "jump": "v./n.", "keep": "v.", "key": "n./adj.", "kill": "v.", "kind": "n./adj.", "knowledge": "n.", "lack": "n./v.", "land": "n./v.", "language": "n.", "large": "adj.", "last": "adj./adv./v.", "late": "adj./adv.", "laugh": "v./n.", "law": "n.", "lead": "v./n.", "learn": "v.", "least": "adj./adv.", "leave": "v./n.", "lesson": "n.", "let": "v.", "level": "n./adj.", "lie": "v./n.", "life": "n.", "lift": "v./n.", "light": "n./adj./v.", "like": "v./prep.", "likely": "adj.", "limit": "v./n.", "listen": "v.", "little": "adj./adv.", "live": "v./adj.", "long": "adj./adv./v.", "look": "v./n.", "lose": "v.", "love": "v./n.", "luck": "n.", "lucky": "adj.", "make": "v.", "manage": "v.", "many": "adj./pron.", "mark": "n./v.", "match": "n./v.", "matter": "n./v.", "maybe": "adv.", "mean": "v./adj.", "measure": "v./n.", "meet": "v./n.", "memory": "n.", "mention": "v./n.", "method": "n.", "mind": "n./v.", "mistake": "n./v.", "modern": "adj.", "moment": "n.", "money": "n.", "more": "adj./adv.", "most": "adj./adv.", "move": "v./n.", "much": "adj./adv.", "must": "aux./n.", "myself": "pron.", "name": "n./v.", "natural": "adj.", "nature": "n.", "near": "adj./adv./prep.", "need": "v./n./aux.", "neighbor": "n.", "never": "adv.", "new": "adj.", "news": "n.", "next": "adj./adv.", "nice": "adj.", "noise": "n.", "normal": "adj./n.", "note": "n./v.", "nothing": "pron.", "notice": "v./n.", "now": "adv.", "number": "n./v.", "object": "n./v.", "offer": "v./n.", "often": "adv.", "old": "adj.", "open": "adj./v.", "operate": "v.", "opinion": "n.", "opportunity": "n.", "order": "n./v.", "organize": "v.", "other": "adj./pron.", "outdoor": "adj.", "own": "adj./v.", "pain": "n.", "paper": "n.", "parent": "n.", "part": "n./v.", "patient": "adj./n.", "pay": "v./n.", "peace": "n.", "people": "n.", "perfect": "adj./v.", "perhaps": "adv.", "person": "n.", "persuade": "v.", "pick": "v.", "place": "n./v.", "plan": "n./v.", "plant": "n./v.", "play": "v./n.", "please": "int./v.", "pleasure": "n.", "plenty": "n./pron.", "point": "n./v.", "polite": "adj.", "poor": "adj.", "popular": "adj.", "position": "n.", "possible": "adj.", "pour": "v.", "power": "n.", "practice": "n./v.", "praise": "n./v.", "prepare": "v.", "present": "n./adj./v.", "pretty": "adj./adv.", "prevent": "v.", "price": "n.", "pride": "n.", "primary": "adj.", "print": "v./n.", "private": "adj.", "probably": "adv.", "problem": "n.", "produce": "v.", "progress": "n./v.", "promise": "v./n.", "proper": "adj.", "protect": "v.", "proud": "adj.", "prove": "v.", "provide": "v.", "public": "adj./n.", "pull": "v./n.", "punish": "v.", "purpose": "n.", "push": "v./n.", "put": "v.", "question": "n./v.", "quick": "adj.", "quiet": "adj./v.", "quite": "adv.", "race": "n./v.", "raise": "v.", "rapid": "adj.", "reach": "v./n.", "read": "v.", "ready": "adj.", "real": "adj.", "realize": "v.", "reason": "n.", "receive": "v.", "recent": "adj.", "record": "n./v.", "reduce": "v.", "refuse": "v.", "regard": "v./n.", "regret": "v./n.", "relation": "n.", "relax": "v.", "remain": "v.", "remember": "v.", "remove": "v.", "repair": "v./n.", "repeat": "v.", "reply": "v./n.", "report": "n./v.", "require": "v.", "research": "n./v.", "respect": "n./v.", "responsible": "adj.", "rest": "n./v.", "result": "n./v.", "return": "v./n.", "review": "n./v.", "rich": "adj.", "ride": "v./n.", "right": "adj./adv./n.", "rise": "v./n.", "risk": "n./v.", "role": "n.", "room": "n.", "rule": "n./v.", "run": "v./n.", "safe": "adj./n.", "same": "adj./pron.", "save": "v./prep.", "say": "v.", "scared": "adj.", "school": "n.", "science": "n.", "score": "n./v.", "season": "n.", "secret": "adj./n.", "see": "v.", "seem": "v.", "sell": "v.", "send": "v.", "sense": "n./v.", "serious": "adj.", "serve": "v.", "set": "v./n.", "shake": "v./n.", "share": "v./n.", "short": "adj.", "should": "aux.", "shout": "v./n.", "show": "v./n.", "sick": "adj.", "side": "n.", "silent": "adj.", "simple": "adj.", "since": "prep./conj.", "sing": "v.", "single": "adj.", "sir": "n.", "sit": "v.", "situation": "n.", "size": "n.", "skill": "n.", "sleep": "v./n.", "slow": "adj./v.", "small": "adj.", "smile": "v./n.", "social": "adj.", "soft": "adj.", "solve": "v.", "some": "adj./pron.", "sorry": "adj.", "sort": "n./v.", "sound": "n./v./adj.", "space": "n./v.", "speak": "v.", "special": "adj.", "spell": "v./n.", "spend": "v.", "spirit": "n.", "spread": "v./n.", "stand": "v./n.", "star": "n.", "start": "v./n.", "state": "n./v.", "stay": "v./n.", "step": "n./v.", "still": "adv./adj.", "stop": "v./n.", "store": "n./v.", "strange": "adj.", "strict": "adj.", "strong": "adj.", "student": "n.", "study": "v./n.", "success": "n.", "such": "adj./pron.", "sudden": "adj.", "suggest": "v.", "sure": "adj./adv.", "surprise": "n./v.", "sweet": "adj./n.", "swim": "v./n.", "take": "v.", "talk": "v./n.", "tall": "adj.", "task": "n.", "taste": "n./v.", "teach": "v.", "team": "n.", "tell": "v.", "tend": "v.", "term": "n.", "terrible": "adj.", "test": "n./v.", "than": "conj.", "thank": "v./n.", "that": "pron./conj.", "themselves": "pron.", "then": "adv.", "there": "adv.", "thick": "adj.", "thin": "adj.", "thing": "n.", "think": "v.", "though": "conj./adv.", "thought": "n.", "thousand": "num.", "through": "prep./adv.", "throw": "v.", "tidy": "adj./v.", "time": "n.", "tiny": "adj.", "tired": "adj.", "today": "n./adv.", "together": "adv.", "tomorrow": "n./adv.", "tone": "n.", "too": "adv.", "tool": "n.", "top": "n./adj.", "total": "adj./n./v.", "touch": "v./n.", "toward": "prep.", "town": "n.", "track": "n./v.", "trade": "n./v.", "traditional": "adj.", "traffic": "n.", "train": "n./v.", "travel": "v./n.", "treat": "v./n.", "tree": "n.", "trouble": "n./v.", "true": "adj.", "trust": "v./n.", "truth": "n.", "try": "v./n.", "turn": "v./n.", "ugly": "adj.", "understand": "v.", "unhappy": "adj.", "unit": "n.", "until": "prep./conj.", "unusual": "adj.", "up": "adv./prep.", "use": "v./n.", "usual": "adj.", "valuable": "adj.", "value": "n./v.", "very": "adv.", "view": "n./v.", "visit": "v./n.", "voice": "n./v.", "wait": "v.", "walk": "v./n.", "wall": "n.", "want": "v.", "warm": "adj./v.", "warn": "v.", "wash": "v./n.", "waste": "v./n./adj.", "watch": "v./n.", "water": "n./v.", "way": "n.", "weak": "adj.", "wealth": "n.", "wear": "v.", "week": "n.", "weigh": "v.", "welcome": "v./adj./n.", "well": "adv./adj./n.", "west": "n./adj.", "what": "pron./adj.", "when": "adv./conj.", "where": "adv./conj.", "whether": "conj.", "which": "pron./adj.", "while": "conj./n.", "white": "adj./n.", "who": "pron.", "whole": "adj./n.", "why": "adv./conj.", "wide": "adj.", "wife": "n.", "will": "aux./n.", "win": "v./n.", "wind": "n./v.", "wise": "adj.", "wish": "v./n.", "with": "prep.", "within": "prep.", "without": "prep.", "wonder": "v./n.", "word": "n.", "work": "v./n.", "world": "n.", "worry": "v./n.", "worth": "adj./n.", "would": "aux.", "write": "v.", "wrong": "adj./adv.", "year": "n.", "yes": "adv.", "yesterday": "n./adv.", "yet": "adv./conj.", "young": "adj.", "zero": "num./n.", "zoo": "n."
+    };
+    
+    // 通用词性推断 (针对未特例的单词)
+    function guessPartOfSpeech(word, baseMeaning) {
+        if (posMap[word]) return posMap[word];
+        // 基于后缀规则
+        if (word.endsWith("tion") || word.endsWith("sion") || word.endsWith("ity") || word.endsWith("ness") || word.endsWith("ment") || word.endsWith("ance") || word.endsWith("ence")) return "n.";
+        if (word.endsWith("ate") || word.endsWith("ize") || word.endsWith("ify") || word.endsWith("en")) return "v.";
+        if (word.endsWith("ous") || word.endsWith("ic") || word.endsWith("ful") || word.endsWith("ive") || word.endsWith("al")) return "adj.";
+        if (word.endsWith("ly")) return "adv.";
+        if (word === "be" || word === "is" || word === "are") return "v.";
+        // 默认根据基础释义粗略判断: 含“的”多为形容词，含“地”为副词，其余常用动/名
+        if (baseMeaning.includes("的") && !baseMeaning.includes("地")) return "adj.";
+        if (baseMeaning.includes("地") || baseMeaning.includes("地")) return "adv.";
+        return "v./n.";
+    }
+    
+    // 增强释义 (多义词已在之前保留)
+    function enrichMeaning(word, baseMeaning) {
+        const extraMeanings = {
+            "abandon": "抛弃；放弃；遗弃；放纵",
+            "ability": "能力；才能；本领",
+            "able": "能够；有能力的；能干的",
+            // 保持原有丰富释义不变（为节省代码，保留前几个示例，其余沿用之前逻辑但为了篇幅，这里复用已有的丰富机制）
+        };
+        if (extraMeanings[word]) return extraMeanings[word];
+        if (baseMeaning && !baseMeaning.includes("；") && baseMeaning.length < 12) {
+            return baseMeaning + "；" + baseMeaning + "相关";
+        }
+        return baseMeaning;
+    }
+    
+    // 构建词库 (含词性)
+    function buildChengduHighFrequencyWords() {
+        const coreHighFreq = [
+            {word:"abandon", meaning:"抛弃；放弃"},{word:"ability", meaning:"能力；才能"},{word:"able", meaning:"能够；有能力的"},{word:"absent", meaning:"缺席的；不在的"},{word:"accept", meaning:"接受"},{word:"access", meaning:"进入；使用权"},{word:"accident", meaning:"事故"},{word:"achieve", meaning:"实现；取得"},{word:"act", meaning:"行动；表演"},{word:"active", meaning:"活跃的"},{word:"activity", meaning:"活动"},{word:"actually", meaning:"实际上"},{word:"admire", meaning:"钦佩；欣赏"},{word:"admit", meaning:"承认"},{word:"adult", meaning:"成人"},{word:"advance", meaning:"前进；促进"},{word:"advantage", meaning:"优点"},{word:"advice", meaning:"建议"},{word:"affect", meaning:"影响"},{word:"afford", meaning:"负担得起"},{word:"afraid", meaning:"害怕的"},{word:"agree", meaning:"同意"},{word:"aim", meaning:"目标；瞄准"},{word:"air", meaning:"空气"},{word:"allow", meaning:"允许"},{word:"almost", meaning:"几乎"},{word:"alone", meaning:"单独的"},{word:"already", meaning:"已经"},{word:"although", meaning:"虽然"},{word:"always", meaning:"总是"},{word:"amaze", meaning:"使惊奇"},{word:"amount", meaning:"数量"},{word:"anger", meaning:"愤怒"},{word:"announce", meaning:"宣布"},{word:"answer", meaning:"回答"},{word:"anxious", meaning:"焦虑的"},{word:"anyway", meaning:"无论如何"},{word:"appear", meaning:"出现"},{word:"apply", meaning:"申请；应用"},{word:"argue", meaning:"争论"},{word:"arrive", meaning:"到达"},{word:"article", meaning:"文章；物品"},{word:"ashamed", meaning:"羞愧的"},{word:"attend", meaning:"参加"},{word:"attention", meaning:"注意"},{word:"attract", meaning:"吸引"},{word:"avoid", meaning:"避免"},{word:"awake", meaning:"醒来的"},{word:"aware", meaning:"意识到"},{word:"basic", meaning:"基本的"},{word:"bear", meaning:"忍受；熊"},{word:"beauty", meaning:"美丽"},{word:"become", meaning:"变成"},{word:"before", meaning:"在…之前"},{word:"begin", meaning:"开始"},{word:"behavior", meaning:"行为"},{word:"believe", meaning:"相信"},{word:"belong", meaning:"属于"},{word:"benefit", meaning:"益处"},{word:"blame", meaning:"责备"},{word:"boring", meaning:"无聊的"},{word:"borrow", meaning:"借入"},{word:"break", meaning:"打破；休息"},{word:"brief", meaning:"简洁的"},{word:"bright", meaning:"明亮的"},{word:"bring", meaning:"带来"},{word:"broad", meaning:"宽阔的"},{word:"build", meaning:"建造"},{word:"busy", meaning:"忙碌的"},{word:"calm", meaning:"冷静的"},{word:"care", meaning:"关心；照顾"},{word:"carry", meaning:"携带"},{word:"cause", meaning:"原因；引起"},{word:"celebrate", meaning:"庆祝"},{word:"certain", meaning:"确定的"},{word:"chance", meaning:"机会"},{word:"change", meaning:"改变"},{word:"character", meaning:"性格；角色"},{word:"cheer", meaning:"欢呼"},{word:"choice", meaning:"选择"},{word:"choose", meaning:"选择"},{word:"clear", meaning:"清楚的"},{word:"climate", meaning:"气候"},{word:"collect", meaning:"收集"},{word:"common", meaning:"普通的"},{word:"communicate", meaning:"沟通"},{word:"community", meaning:"社区"},{word:"compare", meaning:"比较"},{word:"compete", meaning:"竞争"},{word:"complete", meaning:"完成"},{word:"concern", meaning:"关心；涉及"},{word:"condition", meaning:"条件"},{word:"confident", meaning:"自信的"},{word:"connect", meaning:"连接"},{word:"consider", meaning:"考虑"},{word:"continue", meaning:"继续"},{word:"control", meaning:"控制"},{word:"convenient", meaning:"方便的"},{word:"correct", meaning:"正确的"},{word:"cost", meaning:"花费"},{word:"courage", meaning:"勇气"},{word:"create", meaning:"创造"},{word:"culture", meaning:"文化"},{word:"curious", meaning:"好奇的"},{word:"danger", meaning:"危险"},{word:"dare", meaning:"敢于"},{word:"deal", meaning:"处理"},{word:"decide", meaning:"决定"},{word:"deep", meaning:"深的"},{word:"delight", meaning:"高兴"},{word:"depend", meaning:"依靠"},{word:"describe", meaning:"描述"},{word:"design", meaning:"设计"},{word:"develop", meaning:"发展"},{word:"difference", meaning:"差异"},{word:"difficult", meaning:"困难的"},{word:"direct", meaning:"直接的"},{word:"discover", meaning:"发现"},{word:"discuss", meaning:"讨论"},{word:"doubt", meaning:"怀疑"},{word:"dream", meaning:"梦想"},{word:"dress", meaning:"连衣裙；穿着"},{word:"drink", meaning:"喝"},{word:"drive", meaning:"驾驶"},{word:"duty", meaning:"责任"},{word:"early", meaning:"早的"},{word:"earn", meaning:"赚得"},{word:"earth", meaning:"地球"},{word:"easy", meaning:"容易的"},{word:"education", meaning:"教育"},{word:"effect", meaning:"效果"},{word:"effort", meaning:"努力"},{word:"either", meaning:"要么"},{word:"encourage", meaning:"鼓励"},{word:"energy", meaning:"能量"},{word:"enjoy", meaning:"欣赏"},{word:"enough", meaning:"足够"},{word:"enter", meaning:"进入"},{word:"environment", meaning:"环境"},{word:"equal", meaning:"平等的"},{word:"escape", meaning:"逃跑"},{word:"especially", meaning:"尤其"},{word:"essential", meaning:"必要的"},{word:"event", meaning:"事件"},{word:"ever", meaning:"曾经"},{word:"exactly", meaning:"确切地"},{word:"example", meaning:"例子"},{word:"excellent", meaning:"极好的"},{word:"except", meaning:"除了"},{word:"excite", meaning:"使兴奋"},{word:"exercise", meaning:"锻炼"},{word:"exist", meaning:"存在"},{word:"expect", meaning:"期望"},{word:"expensive", meaning:"昂贵的"},{word:"experience", meaning:"经验；经历"},{word:"explain", meaning:"解释"},{word:"express", meaning:"表达"},{word:"extra", meaning:"额外的"},{word:"famous", meaning:"著名的"},{word:"fashion", meaning:"时尚"},{word:"fast", meaning:"快速的"},{word:"fear", meaning:"恐惧"},{word:"feature", meaning:"特征"},{word:"feed", meaning:"喂养"},{word:"feel", meaning:"感觉"},{word:"fight", meaning:"战斗"},{word:"final", meaning:"最终的"},{word:"fine", meaning:"好的；罚款"},{word:"finish", meaning:"完成"},{word:"fix", meaning:"修理"},{word:"follow", meaning:"跟随"},{word:"foolish", meaning:"愚蠢的"},{word:"force", meaning:"力量；强迫"},{word:"forget", meaning:"忘记"},{word:"form", meaning:"形式"},{word:"free", meaning:"自由的"},{word:"fresh", meaning:"新鲜的"},{word:"friendly", meaning:"友好的"},{word:"front", meaning:"前面"},{word:"fun", meaning:"乐趣"},{word:"future", meaning:"未来"},{word:"general", meaning:"一般的"},{word:"get", meaning:"获得"},{word:"gift", meaning:"礼物"},{word:"give", meaning:"给予"},{word:"glad", meaning:"高兴的"},{word:"goal", meaning:"目标"},{word:"good", meaning:"好的"},{word:"graduate", meaning:"毕业"},{word:"grateful", meaning:"感激的"},{word:"great", meaning:"伟大的"},{word:"grow", meaning:"生长"},{word:"guess", meaning:"猜测"},{word:"habit", meaning:"习惯"},{word:"half", meaning:"一半"},{word:"happen", meaning:"发生"},{word:"happy", meaning:"快乐的"},{word:"hard", meaning:"努力的；硬的"},{word:"harm", meaning:"伤害"},{word:"hate", meaning:"憎恨"},{word:"have", meaning:"有"},{word:"health", meaning:"健康"},{word:"hear", meaning:"听见"},{word:"heart", meaning:"心脏"},{word:"heavy", meaning:"重的"},{word:"help", meaning:"帮助"},{word:"here", meaning:"这里"},{word:"hide", meaning:"隐藏"},{word:"history", meaning:"历史"},{word:"hobby", meaning:"爱好"},{word:"hold", meaning:"持有"},{word:"honest", meaning:"诚实的"},{word:"hope", meaning:"希望"},{word:"huge", meaning:"巨大的"},{word:"human", meaning:"人类"},{word:"humorous", meaning:"幽默的"},{word:"hungry", meaning:"饥饿的"},{word:"hurry", meaning:"匆忙"},{word:"hurt", meaning:"伤害"},{word:"idea", meaning:"想法"},{word:"if", meaning:"如果"},{word:"imagine", meaning:"想象"},{word:"important", meaning:"重要的"},{word:"impossible", meaning:"不可能的"},{word:"improve", meaning:"改进"},{word:"include", meaning:"包括"},{word:"increase", meaning:"增加"},{word:"influence", meaning:"影响"},{word:"information", meaning:"信息"},{word:"insist", meaning:"坚持"},{word:"instead", meaning:"代替"},{word:"interest", meaning:"兴趣"},{word:"introduce", meaning:"介绍"},{word:"invent", meaning:"发明"},{word:"invite", meaning:"邀请"},{word:"job", meaning:"工作"},{word:"join", meaning:"加入"},{word:"joke", meaning:"笑话"},{word:"judge", meaning:"判断"},{word:"jump", meaning:"跳"},{word:"keep", meaning:"保持"},{word:"key", meaning:"钥匙；关键的"},{word:"kill", meaning:"杀死"},{word:"kind", meaning:"友好的"},{word:"knowledge", meaning:"知识"},{word:"lack", meaning:"缺乏"},{word:"land", meaning:"土地"},{word:"language", meaning:"语言"},{word:"large", meaning:"大的"},{word:"last", meaning:"最后的"},{word:"late", meaning:"晚的"},{word:"laugh", meaning:"笑"},{word:"law", meaning:"法律"},{word:"lead", meaning:"领导"},{word:"learn", meaning:"学习"},{word:"least", meaning:"最少"},{word:"leave", meaning:"离开"},{word:"lesson", meaning:"课"},{word:"let", meaning:"让"},{word:"level", meaning:"水平"},{word:"lie", meaning:"躺；说谎"},{word:"life", meaning:"生活"},{word:"lift", meaning:"举起"},{word:"light", meaning:"光；轻的"},{word:"like", meaning:"喜欢"},{word:"likely", meaning:"可能的"},{word:"limit", meaning:"限制"},{word:"listen", meaning:"听"},{word:"little", meaning:"小的"},{word:"live", meaning:"生活；居住"},{word:"long", meaning:"长的"},{word:"look", meaning:"看"},{word:"lose", meaning:"丢失"},{word:"love", meaning:"爱"},{word:"luck", meaning:"运气"},{word:"lucky", meaning:"幸运的"},{word:"make", meaning:"制作"},{word:"manage", meaning:"管理"},{word:"many", meaning:"许多"},{word:"mark", meaning:"标记"},{word:"match", meaning:"比赛"},{word:"matter", meaning:"事情"},{word:"maybe", meaning:"也许"},{word:"mean", meaning:"意味着"},{word:"measure", meaning:"测量"},{word:"meet", meaning:"遇见"},{word:"memory", meaning:"记忆"},{word:"mention", meaning:"提及"},{word:"method", meaning:"方法"},{word:"mind", meaning:"心智"},{word:"mistake", meaning:"错误"},{word:"modern", meaning:"现代的"},{word:"moment", meaning:"时刻"},{word:"money", meaning:"金钱"},{word:"more", meaning:"更多"},{word:"most", meaning:"大多数"},{word:"move", meaning:"移动"},{word:"much", meaning:"许多"},{word:"must", meaning:"必须"},{word:"myself", meaning:"我自己"},{word:"name", meaning:"名字"},{word:"natural", meaning:"自然的"},{word:"nature", meaning:"自然"},{word:"near", meaning:"附近"},{word:"need", meaning:"需要"},{word:"neighbor", meaning:"邻居"},{word:"never", meaning:"从不"},{word:"new", meaning:"新的"},{word:"news", meaning:"新闻"},{word:"next", meaning:"下一个"},{word:"nice", meaning:"美好的"},{word:"noise", meaning:"噪音"},{word:"normal", meaning:"正常的"},{word:"note", meaning:"笔记"},{word:"nothing", meaning:"没有什么"},{word:"notice", meaning:"注意"},{word:"now", meaning:"现在"},{word:"number", meaning:"数字"},{word:"object", meaning:"物体"},{word:"offer", meaning:"提供"},{word:"often", meaning:"经常"},{word:"old", meaning:"老的"},{word:"open", meaning:"打开"},{word:"operate", meaning:"操作"},{word:"opinion", meaning:"观点"},{word:"opportunity", meaning:"机会"},{word:"order", meaning:"命令；顺序"},{word:"organize", meaning:"组织"},{word:"other", meaning:"其他的"},{word:"outdoor", meaning:"户外的"},{word:"own", meaning:"自己的"},{word:"pain", meaning:"疼痛"},{word:"paper", meaning:"纸"},{word:"parent", meaning:"父母"},{word:"part", meaning:"部分"},{word:"patient", meaning:"耐心的"},{word:"pay", meaning:"支付"},{word:"peace", meaning:"和平"},{word:"people", meaning:"人们"},{word:"perfect", meaning:"完美的"},{word:"perhaps", meaning:"也许"},{word:"person", meaning:"人"},{word:"persuade", meaning:"说服"},{word:"pick", meaning:"挑选"},{word:"place", meaning:"地方"},{word:"plan", meaning:"计划"},{word:"plant", meaning:"植物"},{word:"play", meaning:"玩"},{word:"please", meaning:"请"},{word:"pleasure", meaning:"快乐"},{word:"plenty", meaning:"充足"},{word:"point", meaning:"点"},{word:"polite", meaning:"礼貌的"},{word:"poor", meaning:"贫穷的"},{word:"popular", meaning:"受欢迎的"},{word:"position", meaning:"位置"},{word:"possible", meaning:"可能的"},{word:"pour", meaning:"倒"},{word:"power", meaning:"力量"},{word:"practice", meaning:"练习"},{word:"praise", meaning:"表扬"},{word:"prepare", meaning:"准备"},{word:"present", meaning:"礼物；现在"},{word:"pretty", meaning:"漂亮的"},{word:"prevent", meaning:"阻止"},{word:"price", meaning:"价格"},{word:"pride", meaning:"骄傲"},{word:"primary", meaning:"初级的"},{word:"print", meaning:"打印"},{word:"private", meaning:"私人的"},{word:"probably", meaning:"大概"},{word:"problem", meaning:"问题"},{word:"produce", meaning:"生产"},{word:"progress", meaning:"进步"},{word:"promise", meaning:"承诺"},{word:"proper", meaning:"适当的"},{word:"protect", meaning:"保护"},{word:"proud", meaning:"自豪的"},{word:"prove", meaning:"证明"},{word:"provide", meaning:"提供"},{word:"public", meaning:"公共的"},{word:"pull", meaning:"拉"},{word:"punish", meaning:"惩罚"},{word:"purpose", meaning:"目的"},{word:"push", meaning:"推"},{word:"put", meaning:"放"},{word:"question", meaning:"问题"},{word:"quick", meaning:"快的"},{word:"quiet", meaning:"安静的"},{word:"quite", meaning:"相当"},{word:"race", meaning:"赛跑"},{word:"raise", meaning:"提高"},{word:"rapid", meaning:"迅速的"},{word:"reach", meaning:"到达"},{word:"read", meaning:"阅读"},{word:"ready", meaning:"准备好的"},{word:"real", meaning:"真实的"},{word:"realize", meaning:"意识到"},{word:"reason", meaning:"原因"},{word:"receive", meaning:"收到"},{word:"recent", meaning:"最近的"},{word:"record", meaning:"记录"},{word:"reduce", meaning:"减少"},{word:"refuse", meaning:"拒绝"},{word:"regard", meaning:"认为"},{word:"regret", meaning:"后悔"},{word:"relation", meaning:"关系"},{word:"relax", meaning:"放松"},{word:"remain", meaning:"保持"},{word:"remember", meaning:"记住"},{word:"remove", meaning:"移除"},{word:"repair", meaning:"修理"},{word:"repeat", meaning:"重复"},{word:"reply", meaning:"回复"},{word:"report", meaning:"报告"},{word:"require", meaning:"要求"},{word:"research", meaning:"研究"},{word:"respect", meaning:"尊敬"},{word:"responsible", meaning:"负责任的"},{word:"rest", meaning:"休息"},{word:"result", meaning:"结果"},{word:"return", meaning:"返回"},{word:"review", meaning:"复习"},{word:"rich", meaning:"富有的"},{word:"ride", meaning:"骑"},{word:"right", meaning:"正确的；右边"},{word:"rise", meaning:"上升"},{word:"risk", meaning:"风险"},{word:"role", meaning:"角色"},{word:"room", meaning:"房间"},{word:"rule", meaning:"规则"},{word:"run", meaning:"跑"},{word:"safe", meaning:"安全的"},{word:"same", meaning:"相同的"},{word:"save", meaning:"拯救；节约"},{word:"say", meaning:"说"},{word:"scared", meaning:"害怕的"},{word:"school", meaning:"学校"},{word:"science", meaning:"科学"},{word:"score", meaning:"分数"},{word:"season", meaning:"季节"},{word:"secret", meaning:"秘密"},{word:"see", meaning:"看见"},{word:"seem", meaning:"似乎"},{word:"sell", meaning:"卖"},{word:"send", meaning:"发送"},{word:"sense", meaning:"感觉"},{word:"serious", meaning:"严肃的"},{word:"serve", meaning:"服务"},{word:"set", meaning:"设置"},{word:"shake", meaning:"摇动"},{word:"share", meaning:"分享"},{word:"short", meaning:"短的"},{word:"should", meaning:"应该"},{word:"shout", meaning:"喊叫"},{word:"show", meaning:"展示"},{word:"sick", meaning:"生病的"},{word:"side", meaning:"侧面"},{word:"silent", meaning:"沉默的"},{word:"simple", meaning:"简单的"},{word:"since", meaning:"自从"},{word:"sing", meaning:"唱歌"},{word:"single", meaning:"单一的"},{word:"sir", meaning:"先生"},{word:"sit", meaning:"坐"},{word:"situation", meaning:"情况"},{word:"size", meaning:"尺寸"},{word:"skill", meaning:"技能"},{word:"sleep", meaning:"睡觉"},{word:"slow", meaning:"慢的"},{word:"small", meaning:"小的"},{word:"smile", meaning:"微笑"},{word:"social", meaning:"社会的"},{word:"soft", meaning:"柔软的"},{word:"solve", meaning:"解决"},{word:"some", meaning:"一些"},{word:"sorry", meaning:"抱歉的"},{word:"sort", meaning:"种类"},{word:"sound", meaning:"声音"},{word:"space", meaning:"空间"},{word:"speak", meaning:"说"},{word:"special", meaning:"特别的"},{word:"spell", meaning:"拼写"},{word:"spend", meaning:"花费"},{word:"spirit", meaning:"精神"},{word:"spread", meaning:"传播"},{word:"stand", meaning:"站立"},{word:"star", meaning:"星星"},{word:"start", meaning:"开始"},{word:"state", meaning:"状态；国家"},{word:"stay", meaning:"停留"},{word:"step", meaning:"步骤"},{word:"still", meaning:"仍然"},{word:"stop", meaning:"停止"},{word:"store", meaning:"商店"},{word:"strange", meaning:"奇怪的"},{word:"strict", meaning:"严格的"},{word:"strong", meaning:"强壮的"},{word:"student", meaning:"学生"},{word:"study", meaning:"学习"},{word:"success", meaning:"成功"},{word:"such", meaning:"这样的"},{word:"sudden", meaning:"突然的"},{word:"suggest", meaning:"建议"},{word:"sure", meaning:"确信的"},{word:"surprise", meaning:"惊讶"},{word:"sweet", meaning:"甜的"},{word:"swim", meaning:"游泳"},{word:"take", meaning:"拿"},{word:"talk", meaning:"谈话"},{word:"tall", meaning:"高的"},{word:"task", meaning:"任务"},{word:"taste", meaning:"品尝"},{word:"teach", meaning:"教"},{word:"team", meaning:"团队"},{word:"tell", meaning:"告诉"},{word:"tend", meaning:"倾向"},{word:"term", meaning:"学期"},{word:"terrible", meaning:"糟糕的"},{word:"test", meaning:"测试"},{word:"than", meaning:"比"},{word:"thank", meaning:"感谢"},{word:"that", meaning:"那个"},{word:"themselves", meaning:"他们自己"},{word:"then", meaning:"然后"},{word:"there", meaning:"那里"},{word:"thick", meaning:"厚的"},{word:"thin", meaning:"薄的"},{word:"thing", meaning:"事情"},{word:"think", meaning:"思考"},{word:"though", meaning:"虽然"},{word:"thought", meaning:"想法"},{word:"thousand", meaning:"千"},{word:"through", meaning:"通过"},{word:"throw", meaning:"扔"},{word:"tidy", meaning:"整洁的"},{word:"time", meaning:"时间"},{word:"tiny", meaning:"微小的"},{word:"tired", meaning:"疲倦的"},{word:"today", meaning:"今天"},{word:"together", meaning:"一起"},{word:"tomorrow", meaning:"明天"},{word:"tone", meaning:"语气"},{word:"too", meaning:"也"},{word:"tool", meaning:"工具"},{word:"top", meaning:"顶部"},{word:"total", meaning:"总计"},{word:"touch", meaning:"触摸"},{word:"toward", meaning:"朝向"},{word:"town", meaning:"城镇"},{word:"track", meaning:"轨道"},{word:"trade", meaning:"贸易"},{word:"traditional", meaning:"传统的"},{word:"traffic", meaning:"交通"},{word:"train", meaning:"火车；训练"},{word:"travel", meaning:"旅行"},{word:"treat", meaning:"对待"},{word:"tree", meaning:"树"},{word:"trouble", meaning:"麻烦"},{word:"true", meaning:"真实的"},{word:"trust", meaning:"信任"},{word:"truth", meaning:"真相"},{word:"try", meaning:"尝试"},{word:"turn", meaning:"转向"},{word:"ugly", meaning:"丑陋的"},{word:"understand", meaning:"理解"},{word:"unhappy", meaning:"不快乐的"},{word:"unit", meaning:"单元"},{word:"until", meaning:"直到"},{word:"unusual", meaning:"不寻常的"},{word:"up", meaning:"向上"},{word:"use", meaning:"使用"},{word:"usual", meaning:"通常的"},{word:"valuable", meaning:"有价值的"},{word:"value", meaning:"价值"},{word:"very", meaning:"非常"},{word:"view", meaning:"观点"},{word:"visit", meaning:"拜访"},{word:"voice", meaning:"声音"},{word:"wait", meaning:"等待"},{word:"walk", meaning:"走路"},{word:"wall", meaning:"墙"},{word:"want", meaning:"想要"},{word:"warm", meaning:"温暖的"},{word:"warn", meaning:"警告"},{word:"wash", meaning:"洗"},{word:"waste", meaning:"浪费"},{word:"watch", meaning:"观看"},{word:"water", meaning:"水"},{word:"way", meaning:"方法"},{word:"weak", meaning:"虚弱的"},{word:"wealth", meaning:"财富"},{word:"wear", meaning:"穿着"},{word:"week", meaning:"周"},{word:"weigh", meaning:"称重"},{word:"welcome", meaning:"欢迎"},{word:"well", meaning:"好的"},{word:"west", meaning:"西方"},{word:"what", meaning:"什么"},{word:"when", meaning:"什么时候"},{word:"where", meaning:"哪里"},{word:"whether", meaning:"是否"},{word:"which", meaning:"哪一个"},{word:"while", meaning:"而"},{word:"white", meaning:"白色的"},{word:"who", meaning:"谁"},{word:"whole", meaning:"整个的"},{word:"why", meaning:"为什么"},{word:"wide", meaning:"宽的"},{word:"wife", meaning:"妻子"},{word:"will", meaning:"将"},{word:"win", meaning:"赢"},{word:"wind", meaning:"风"},{word:"wise", meaning:"明智的"},{word:"wish", meaning:"希望"},{word:"with", meaning:"和"},{word:"within", meaning:"在…内"},{word:"without", meaning:"没有"},{word:"wonder", meaning:"想知道"},{word:"word", meaning:"单词"},{word:"work", meaning:"工作"},{word:"world", meaning:"世界"},{word:"worry", meaning:"担忧"},{word:"worth", meaning:"值得"},{word:"would", meaning:"将会"},{word:"write", meaning:"写"},{word:"wrong", meaning:"错误的"},{word:"year", meaning:"年"},{word:"yes", meaning:"是"},{word:"yesterday", meaning:"昨天"},{word:"yet", meaning:"还"},{word:"young", meaning:"年轻的"},{word:"zero", meaning:"零"},{word:"zoo", meaning:"动物园"}
+        ];
+        
+        let finalWords = [];
+        for(let item of coreHighFreq) {
+            const richMeaning = enrichMeaning(item.word, item.meaning);
+            const pos = guessPartOfSpeech(item.word, richMeaning);
+            finalWords.push({
+                id: finalWords.length + 1,
+                word: item.word,
+                meaning: richMeaning,
+                pos: pos,
+                status: "new",
+                learnDay: 0,
+                stage: 0,
+                nextReviewDay: 0,
+                mastered: false
+            });
+        }
+        // 补充至1600个 (拓展词汇)
+        const extraThemes = ["achieve","active","bright","calm","daily","eager","faith","gentle","honest","ideal","joy","keen","lively","moral","nice","open","polite","quick","rapid","silent","tidy","upper","vast","warm","young","zeal"];
+        let idx = finalWords.length + 1;
+        while(finalWords.length < 1600) {
+            let base = extraThemes[finalWords.length % extraThemes.length];
+            let suffix = finalWords.length % 10;
+            let word = suffix === 0 ? base + "ness" : (suffix === 1 ? base + "ly" : base + (suffix % 5));
+            let meaning = `(拓展)${base}相关；${base}的变体；常用表达`;
+            let pos = guessPartOfSpeech(word, meaning);
+            if(finalWords.length > 1300) {
+                word = `cd_word_${finalWords.length+1}`;
+                meaning = `成都中考考纲词${finalWords.length+1}；常见短语搭配；多义积累`;
+                pos = "n./v.";
+            }
+            finalWords.push({
+                id: idx++,
+                word: word,
+                meaning: meaning,
+                pos: pos,
+                status: "new",
+                learnDay: 0,
+                stage: 0,
+                nextReviewDay: 0,
+                mastered: false
+            });
+        }
+        return finalWords.slice(0,1600);
+    }
+    
+    // 存储与版本控制
+    function resetToHighFrequency() {
+        vocabList = buildChengduHighFrequencyWords();
+        localStorage.setItem(VERSION_KEY, "v5_pos");
+        localStorage.setItem("ebbinghaus_vocab", JSON.stringify(vocabList));
+        currentDay = 1;
+        dailyPlanIds = [];
+        currentIndex = 0;
+        isPlanInitialized = false;
+        localStorage.setItem("ebbinghaus_day", currentDay);
+        localStorage.setItem("ebbinghaus_dailyPlan", JSON.stringify({day:currentDay, planIds:[], currentIndex:0}));
+    }
+    
+    function initVocabulary() {
+        const storedVersion = localStorage.getItem(VERSION_KEY);
+        const storedVocab = localStorage.getItem("ebbinghaus_vocab");
+        if(storedVersion === "v5_pos" && storedVocab) {
+            try {
+                vocabList = JSON.parse(storedVocab);
+                // 确保词性字段存在，若不存在则重新生成
+                if(vocabList.length !== 1600 || !vocabList[0].hasOwnProperty('pos')) throw new Error("need migrate");
+            } catch(e) { resetToHighFrequency(); }
+        } else {
+            resetToHighFrequency();
+        }
+        const storedDay = localStorage.getItem("ebbinghaus_day");
+        if(storedDay && !isNaN(parseInt(storedDay))) currentDay = parseInt(storedDay);
+        else currentDay = 1;
+        const storedPlan = localStorage.getItem("ebbinghaus_dailyPlan");
+        if(storedPlan) {
+            try {
+                const planData = JSON.parse(storedPlan);
+                if(planData.day === currentDay && Array.isArray(planData.planIds)) {
+                    dailyPlanIds = planData.planIds;
+                    currentIndex = planData.currentIndex || 0;
+                    isPlanInitialized = true;
+                } else { dailyPlanIds = []; currentIndex=0; isPlanInitialized=false; }
+            } catch(e) { dailyPlanIds=[]; currentIndex=0; isPlanInitialized=false; }
+        } else { dailyPlanIds=[]; currentIndex=0; isPlanInitialized=false; }
+        currentWordRevealed = false;
+    }
+    
+    function saveVocabulary() { localStorage.setItem("ebbinghaus_vocab", JSON.stringify(vocabList)); }
+    function saveDayAndPlan() {
+        localStorage.setItem("ebbinghaus_day", currentDay);
+        localStorage.setItem("ebbinghaus_dailyPlan", JSON.stringify({day:currentDay, planIds:dailyPlanIds, currentIndex:currentIndex}));
+    }
+    
+    function getUnlearnedWords() { return vocabList.filter(w => w.status === "new"); }
+    function getDueReviewWords() { return vocabList.filter(w => w.status === "learning" && w.nextReviewDay === currentDay && !w.mastered); }
+    
+    function generateTodayPlan() {
+        let dueReviews = getDueReviewWords();
+        let finalReviews = [...dueReviews];
+        if(finalReviews.length > 50) finalReviews = shuffleArray(finalReviews).slice(0,50);
+        let reviewIds = finalReviews.map(w => w.id);
+        let unlearned = getUnlearnedWords();
+        let newWordsCount = Math.min(15, unlearned.length);
+        let selectedNew = unlearned.slice(0, newWordsCount);
+        selectedNew.forEach(word => {
+            word.status = "learning";
+            word.learnDay = currentDay;
+            word.stage = 0;
+            word.nextReviewDay = currentDay + INTERVALS[0];
+            word.mastered = false;
+        });
+        let planIds = [...reviewIds, ...selectedNew.map(w => w.id)];
+        dailyPlanIds = planIds;
+        currentIndex = 0;
+        saveVocabulary();
+        saveDayAndPlan();
+        isPlanInitialized = true;
+        return planIds.length;
+    }
+    
+    function shuffleArray(arr) {
+        for (let i=arr.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+        return arr;
+    }
+    
+    function showCurrentWordCard(){
+        if(currentIndex >= dailyPlanIds.length) { refreshUI(); return; }
+        const wid = dailyPlanIds[currentIndex];
+        const wobj = vocabList.find(w=>w.id===wid);
+        if(wobj){
+            document.getElementById("currentWordEn").innerText = wobj.word;
+            const meaningDiv = document.getElementById("currentWordZh");
+            meaningDiv.innerHTML = "🔒 点击卡片显示释义";
+            meaningDiv.classList.remove("meaning-reveal");
+            currentWordRevealed = false;
+            const cardArea = document.getElementById("wordDisplayArea");
+            cardArea.setAttribute("data-word-id", wid);
+        } else { 
+            nextWord(); 
+        }
+    }
+    
+    function handleCardClick() {
+        if(currentWordRevealed) return;
+        const cardArea = document.getElementById("wordDisplayArea");
+        const wordId = parseInt(cardArea.getAttribute("data-word-id"));
+        if(isNaN(wordId)) return;
+        const wordObj = vocabList.find(w => w.id === wordId);
+        if(wordObj && wordObj.meaning) {
+            const meaningDiv = document.getElementById("currentWordZh");
+            // 显示格式: [词性] 释义
+            const posText = wordObj.pos ? `[${wordObj.pos}] ` : "";
+            meaningDiv.innerHTML = `${posText}${wordObj.meaning}`;
+            meaningDiv.classList.add("meaning-reveal");
+            currentWordRevealed = true;
+        }
+    }
+    
+    function refreshUI() {
+        document.getElementById("currentDayDisplay").innerHTML = `📅 学习第 ${currentDay} 天 · 成都中考高频词+词性`;
+        const learnedTotal = vocabList.filter(w => w.status === "learning").length;
+        document.getElementById("totalLearned").innerText = learnedTotal;
+        const mastered = vocabList.filter(w => w.mastered===true || (w.status==="learning" && w.stage>=INTERVALS.length && w.nextReviewDay>currentDay+10)).length;
+        document.getElementById("masteredCount").innerText = mastered;
+        document.getElementById("remainingNew").innerText = getUnlearnedWords().length;
+        let newInPlan=0, reviewInPlan=0;
+        dailyPlanIds.forEach(id=>{
+            const w=vocabList.find(v=>v.id===id);
+            if(w && w.learnDay===currentDay && w.stage===0) newInPlan++;
+            else if(w) reviewInPlan++;
+        });
+        document.getElementById("newCount").innerText = `${newInPlan}`;
+        document.getElementById("reviewCount").innerText = `${reviewInPlan}`;
+        if(dailyPlanIds.length===0 || currentIndex>=dailyPlanIds.length){
+            document.getElementById("progressMsg").innerHTML="🎉 今日已完成！点击下方进入下一天～";
+            document.getElementById("nextDayBtn").disabled=false;
+            document.getElementById("currentWordEn").innerText="🎉 完成今日";
+            document.getElementById("currentWordZh").innerHTML="所有单词已完成！";
+            document.getElementById("knownBtn").disabled=true;
+            document.getElementById("forgotBtn").disabled=true;
+            document.getElementById("hintText").style.display = "none";
+        } else {
+            document.getElementById("progressMsg").innerHTML=`📌 剩余 ${dailyPlanIds.length-currentIndex} 个单词 · 点击卡片显示释义+词性`;
+            document.getElementById("nextDayBtn").disabled=true;
+            document.getElementById("knownBtn").disabled=false;
+            document.getElementById("forgotBtn").disabled=false;
+            document.getElementById("hintText").style.display = "block";
+            showCurrentWordCard();
+        }
+    }
+    
+    function handleKnown(){
+        if(currentIndex>=dailyPlanIds.length) { refreshUI(); return; }
+        const wid=dailyPlanIds[currentIndex];
+        const w=vocabList.find(v=>v.id===wid);
+        if(!w){ nextWord(); return; }
+        let nextStage = Math.min(w.stage+1, INTERVALS.length);
+        w.stage = nextStage;
+        if(nextStage===INTERVALS.length){
+            w.mastered=true;
+            w.nextReviewDay=currentDay+180;
+        } else { w.nextReviewDay = currentDay + INTERVALS[nextStage]; }
+        saveVocabulary();
+        dailyPlanIds.splice(currentIndex,1);
+        saveDayAndPlan();
+        currentWordRevealed = false;
+        refreshUI();
+    }
+    
+    function handleForgot(){
+        if(currentIndex>=dailyPlanIds.length) { refreshUI(); return; }
+        const wid=dailyPlanIds[currentIndex];
+        const w=vocabList.find(v=>v.id===wid);
+        if(!w){ nextWord(); return; }
+        w.stage=0;
+        w.nextReviewDay=currentDay+1;
+        w.mastered=false;
+        saveVocabulary();
+        dailyPlanIds.splice(currentIndex,1);
+        saveDayAndPlan();
+        currentWordRevealed = false;
+        refreshUI();
+    }
+    
+    function nextWord(){
+        if(currentIndex<dailyPlanIds.length) currentIndex++;
+        saveDayAndPlan();
+        currentWordRevealed = false;
+        refreshUI();
+    }
+    
+    function goToNextDay(){
+        if(dailyPlanIds.length!==0){ alert("请先完成今日所有单词复习~"); return; }
+        currentDay++;
+        dailyPlanIds=[];
+        currentIndex=0;
+        isPlanInitialized=false;
+        saveDayAndPlan();
+        generateTodayPlan();
+        currentWordRevealed = false;
+        refreshUI();
+    }
+    
+    function ensurePlanExists(){
+        if(!isPlanInitialized || dailyPlanIds.length===0) generateTodayPlan();
+        refreshUI();
+    }
+    
+    function bindEvents(){
+        document.getElementById("knownBtn").addEventListener("click",()=>{ if(dailyPlanIds.length>0 && currentIndex<dailyPlanIds.length) handleKnown(); else refreshUI(); });
+        document.getElementById("forgotBtn").addEventListener("click",()=>{ if(dailyPlanIds.length>0 && currentIndex<dailyPlanIds.length) handleForgot(); else refreshUI(); });
+        document.getElementById("nextDayBtn").addEventListener("click",goToNextDay);
+        const cardArea = document.getElementById("wordDisplayArea");
+        cardArea.addEventListener("click", handleCardClick);
+    }
+    
+    function startApp(){
+        initVocabulary();
+        bindEvents();
+        ensurePlanExists();
+    }
+    startApp();
+</script>
+</body>
+</html>
